@@ -20,7 +20,7 @@
     html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: repeating-linear-gradient(90deg, #f6e7a8 0 60px, #f9eebb 60px 110px, #efdd96 110px 130px, #f9eebb 130px 180px);
+      background: #faf3d6;
       user-select: none; -webkit-user-select: none; color: var(--ink);
       padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
     }
@@ -83,12 +83,20 @@
     .overlay h2 { margin: 0; font-size: 44px; color: #e0561a; }
     .overlay .big { font-size: 60px; }
 
+    /* 3D 動物：畫布放進卡片裡 */
+    .pic.d3 { width: min(100%, 43vh, 440px); min-width: 150px; } #play .pic.d3 { width: min(100%, 33vh, 400px); }
+    #play .scard { min-height: 0; padding: 8px; } #play .scard .nm { font-size: clamp(32px, 5.6vw, 58px); } #play .screen, #play { gap: 14px; }
+    .cv3 { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+    .ov3 { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .ov3 circle { fill: none; stroke: #e8321c; stroke-width: 5; animation: ringp 1.2s infinite; }
+    .lpic { position: relative; width: min(100%, 150px); aspect-ratio: 1; margin: 0 auto; } .lpic.on > img { visibility: hidden; }
+
     /* 動物列表 */
     .alist { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; width: min(980px, 96vw); overflow-y: auto; max-height: 72vh; padding: 4px; }
     .acard { background: #fff; border: 5px solid #d9b45a; border-radius: 22px; box-shadow: 0 4px 0 #c49a3c; padding: 10px 6px; text-align: center; cursor: pointer; font-family: inherit; color: var(--ink); }
     .acard:active { transform: translateY(3px); box-shadow: 0 1px 0 #c49a3c; }
     .acard .e { font-size: 64px; line-height: 1.1; }
-    .acard .limg { width: 74px; height: 74px; display: block; margin: 0 auto; }
+    .acard .limg { width: 100%; height: 100%; object-fit: contain; display: block; margin: 0 auto; }
 
     /* 動物圖：圈出特色的部位，旁邊用放大鏡特寫 */
     .pic { position: relative; width: clamp(170px, 30vw, 290px); aspect-ratio: 1; }
@@ -124,6 +132,7 @@
     @media (max-aspect-ratio: 1/1) { .fpanel { width: min(92vw, 460px, calc((100vh - 330px) * 2 / 3)); } }
     .fpanel .fi { position: absolute; transform: translate(-50%, -50%); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); pointer-events: none; }
     .fpanel .fa { position: absolute; left: 50%; top: 58%; width: 44%; transform: translate(-50%, -50%); pointer-events: none; }
+    .fpanel .fa.s3 { width: 58%; }
     .fpanel .fa.emo { font-size: 36cqw; line-height: 1; width: auto; text-align: center; }
     .fpanel .hit { position: absolute; transform: translate(-50%, -50%); width: 17cqw; height: 17cqw; border-radius: 50%; border: 0; background: transparent; padding: 0; }
     .fpanel .ring { position: absolute; transform: translate(-50%, -50%); width: 17cqw; height: 17cqw; border-radius: 50%; border: 1.4cqw solid #3ba53b; box-shadow: 0 0 0 .6cqw #fff; pointer-events: none; animation: ringin .4s both; }
@@ -177,7 +186,7 @@
     <div class="scard subj" id="lSubj"></div>
     <div class="scard feat on" id="lFeat"></div>
   </div>
-  <div class="hint-line" id="lHint">點一下，再聽一次</div>
+  <div class="hint-line" id="lHint">點一下再聽一次，左右滑可以轉一轉</div>
   <button class="go-btn" id="lNext">下一隻 ▶</button>
 </div>
 
@@ -212,7 +221,7 @@
 </div>
 
 <script>
-const APP_VER = 'v2026.10.31-1';   // 每次修改都要換版號，才看得出載入的是不是新版
+const APP_VER = 'v2026.12.25-1';   // 每次修改都要換版號，才看得出載入的是不是新版
 function $(id) { return document.getElementById(id); }
 $('ver').textContent = APP_VER;
 
@@ -237,6 +246,7 @@ const BASE = [
   { n: '斑馬', e: '🦓', f: '身上有條紋', m: '嘴巴不大', img: 'zebra', p: '條紋', z: { x: 60, y: 45, r: 32 }, lp: 'tr' },
   { n: '企鵝', e: '🐧', f: '會游泳', m: '嘴巴不大', img: 'penguin', p: '翅膀', z: { x: 66, y: 58, r: 22 }, lp: 'bl' },
   { n: '熊貓', e: '🐼', f: '有黑眼圈', m: '嘴巴不大', img: 'panda', p: '黑眼圈', z: { x: 53, y: 48, r: 34 }, lp: 'br' },
+  { n: '臺灣藍鵲', e: '🐦', f: '尾巴藍又長', m: '嘴巴紅紅的', img: 'magpie', x: 'jpg', p: '尾巴', z: { x: 72, y: 49, r: 20 }, lp: 'bl' },
   // 這幾種動物的嘴巴真的很大：一定要放，才不會讓孩子學成「大嘴巴一律是錯的」
   { n: '河馬', e: '🦛', f: BIG, big: true, img: 'hippo', p: '嘴巴', z: { x: 20, y: 67, r: 20 }, lp: 'tr' },
   { n: '青蛙', e: '🐸', f: BIG, big: true, img: 'frog', p: '嘴巴', z: { x: 50, y: 65, r: 32 }, lp: 'tr' },
@@ -303,7 +313,7 @@ function paintStat() {
 let session = 0;   // 切換畫面時 +1，取消還在進行的語音／等待
 let mode = 'pick';
 function go(id) {
-  session++;
+  session++; if (D3) D3.stop();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   const screen = (id === 'pick' || id === 'test') ? 'play' : id;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === screen));
@@ -317,10 +327,11 @@ function go(id) {
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => go('menu')));
 
+const pf = a => `img/${a.img}.${a.x || 'svg'}`;   // 平面圖：3D 還沒準備好、或打不開時用
 // 動物圖：hl=true 時，如果這隻動物有設定「要圈的位置」，就圈出特色的部位，旁邊用放大鏡特寫
 function picHTML(a, hl) {
   if (!a.img) return `<div class="emo">${esc(a.e)}</div>`;   // 家長新增的動物沒有圖檔，沿用 emoji
-  let h = `<div class="pic"><img class="pimg" src="img/${a.img}.svg" alt="">`;
+  let h = `<div class="pic"><img class="pimg" src="${pf(a)}" alt="">`;
   if (hl && a.z) {
     const { x, y, r } = a.z, L = 46, S = a.s || Math.max(1, Math.min(2.2, L / (2.3 * r)));                  // L：放大鏡直徑（%）　S：放大幾倍
     const lx = (a.lp || 'tr').includes('l') ? 0 : 100 - L, ly = (a.lp || 'tr').includes('t') ? 0 : 100 - L;
@@ -329,24 +340,58 @@ function picHTML(a, hl) {
     const dx = cx - x, dy = cy - y, d = Math.hypot(dx, dy) || 1;
     h += `<svg class="ov" viewBox="0 0 100 100"><circle class="ring" cx="${x}" cy="${y}" r="${r}"/>` +
       `<line class="ln" x1="${x + dx / d * r}" y1="${y + dy / d * r}" x2="${cx - dx / d * L / 2}" y2="${cy - dy / d * L / 2}"/></svg>` +
-      `<div class="lens" style="left:${lx}%;top:${ly}%;width:${L}%;height:${L}%;background-image:url(img/${a.img}.svg);background-size:${k * 100}%;background-position:${px}% ${py}%"></div>`;
+      `<div class="lens" style="left:${lx}%;top:${ly}%;width:${L}%;height:${L}%;background-image:url(${pf(a)});background-size:${k * 100}%;background-position:${px}% ${py}%"></div>`;
   }
   return h + '</div>';
 }
 const subjHTML = (a, hl) => `${picHTML(a, hl)}<div class="nm">${esc(a.n)}</div>`;
 const sentence = a => `${a.n}，${a.f}。`;   // 主詞 + 特徵
 
+// ============ 3D 動物（animal3d.js）============
+// 只有一塊畫布，哪裡要看就搬到哪裡。沒載好、或這台機器打不開 3D，就用原本的平面圖。
+let D3 = null, d3Load = null, d3Dead = false, stageId = 0, staged = null; const cv3 = document.createElement('canvas'), snaps = {}; cv3.className = 'cv3';
+const ov3 = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ov3.setAttribute('class', 'ov3'); ov3.innerHTML = '<circle r="0"/>';
+function load3D() {
+  if (d3Dead) return Promise.resolve(null);
+  return d3Load ||= (async () => {
+    let m; for (let n = 0; ; n++) try { m = await import('./animal3d.js?v=1' + (n ? '&r=' + n : '')); break; } catch (e) { if (n > 1) throw e; await wait(800); }
+    D3 = m.create(cv3); D3.after = ring3; D3.onlost = off3D; return D3;
+  })().catch(e => { console.warn('3D 打不開，用平面圖', e); d3Dead = true; D3 = null; return null; });
+}
+function off3D() { d3Dead = true; D3 = null; cv3.remove(); ov3.remove(); if ($('look').classList.contains('active')) $('lSubj').innerHTML = subjHTML(lookList[lookI], true); if ($('play').classList.contains('active') && cur) $('pSubj').innerHTML = subjHTML(cur); document.querySelectorAll('.lpic.on').forEach(x => x.classList.remove('on')); }
+function ring3() { const c = ov3.firstChild, r = D3 && D3.ring(); if (!r) return; c.setAttribute('cx', r.x); c.setAttribute('cy', r.y); c.setAttribute('r', r.r); ov3.style.opacity = r.k > .55 ? (r.k - .55) / .45 : 0; }
+async function stage(box, a, feat) {
+  const id = ++stageId; staged = null; if (!a.img || !box) { if (D3) D3.stop(); return; }
+  if (!D3 && !await load3D()) return; if (id !== stageId || !box.isConnected || !D3 || !D3.has(a.img)) return;
+  try { D3.get(a.img); } catch (e) { console.warn(e); return; }
+  document.querySelectorAll('.lpic.on').forEach(x => x.classList.remove('on'));
+  if (box.classList.contains('lpic')) box.classList.add('on'); else { box.innerHTML = ''; box.classList.add('d3'); }
+  ov3.style.opacity = 0; box.append(cv3, ov3); staged = { a, feat }; D3.show(a.img, feat); D3.draw(0); D3.start();
+}
+function replay() { if (D3 && staged && staged.feat) { D3.front(); D3.show(staged.a.img, true); } }
+function prebuild(a) { if (a && a.img) setTimeout(() => { if (D3 && D3.has(a.img)) try { D3.get(a.img); } catch (_) {} }, 900); }   // 下一隻先做好，換過去才不會等
+function snap3(a) { if (!D3 || !a.img || !D3.has(a.img)) return ''; try { return snaps[a.img] ||= D3.snap(a.img, 420); } catch (_) { return ''; } }
+async function listSnaps() { const s = session; if (!await load3D()) return; for (const b of [...document.querySelectorAll('.acard')]) { const a = animals()[+b.dataset.i]; if (!a || !a.img || snaps[a.img]) continue; await wait(25); if (s !== session) return; const u = snap3(a), im = b.querySelector('.limg'); if (u && im) im.src = u; } }
+// 用手指左右滑，可以把動物轉一圈；只是點一下就照原本的（聽一次）
+let dragX = null, moved = 0;
+cv3.addEventListener('pointerdown', e => { dragX = e.clientX; moved = 0; try { cv3.setPointerCapture(e.pointerId); } catch (_) {} });
+cv3.addEventListener('pointermove', e => { if (dragX === null || !D3) return; const d = e.clientX - dragX; dragX = e.clientX; moved += Math.abs(d); D3.turn(d); });
+for (const t of ['pointerup', 'pointercancel']) cv3.addEventListener(t, () => { dragX = null; });
+cv3.addEventListener('click', e => { if (moved > 9) e.stopPropagation(); });
+document.addEventListener('visibilitychange', () => { if (D3) document.hidden ? D3.stop() : staged && cv3.isConnected && cv3.offsetWidth && D3.start(); });
+
 // ============ 動物列表：全部動物一起看，點一下唸出「主詞 + 特徵」============
 function paintList() {
   const custom = new Set(customs().map(a => a.n));
   $('alist').innerHTML = animals().map((a, i) =>
-    `<button class="acard" data-i="${i}">${a.img ? `<img class="limg" src="img/${a.img}.svg" alt="">` : `<div class="e">${esc(a.e)}</div>`}<div class="n">${esc(a.n)}</div>` +
+    `<button class="acard" data-i="${i}">${a.img ? `<div class="lpic"><img class="limg" src="${snaps[a.img] || pf(a)}" alt=""></div>` : `<div class="e">${esc(a.e)}</div>`}<div class="n">${esc(a.n)}</div>` +
     `<div class="f">${esc(a.f)}</div>${custom.has(a.n) ? '<div class="tg">家長新增</div>' : ''}</button>`).join('');
+  listSnaps();
 }
 $('alist').addEventListener('click', e => {
   const b = e.target.closest('.acard'); if (!b) return;
   const a = animals()[+b.dataset.i];
-  soundPop(); say(sentence(a));
+  soundPop(); say(sentence(a)); if (a.img) stage(b.querySelector('.lpic'), a, true);
 });
 
 // ============ 看一看：一次一隻，聽「主詞 + 特徵」============
@@ -359,15 +404,15 @@ function startLook() {
 }
 async function showLook() {
   const a = lookList[lookI], s = session;
-  $('lSubj').innerHTML = subjHTML(a, true);
+  $('lSubj').innerHTML = subjHTML(a, true); stage($('lSubj').querySelector('.pic'), a, true); prebuild(lookList[lookI + 1]);
   $('lFeat').className = 'scard feat on';
   $('lFeat').innerHTML = `<div class="ft">${a.f}</div>`;
   $('lNext').textContent = lookI >= lookList.length - 1 ? '看完了 ✓' : '下一隻 ▶';
   await say(a.z && a.p ? `看，${a.p}。${sentence(a)}` : sentence(a));
   if (s !== session) return;
 }
-$('lSubj').addEventListener('click', () => { soundPop(); say(sentence(lookList[lookI])); });
-$('lFeat').addEventListener('click', () => { soundPop(); say(sentence(lookList[lookI])); });
+$('lSubj').addEventListener('click', () => { replay(); soundPop(); say(sentence(lookList[lookI])); });
+$('lFeat').addEventListener('click', () => { replay(); soundPop(); say(sentence(lookList[lookI])); });
 $('lNext').addEventListener('click', () => {
   soundPop();
   if (lookI >= lookList.length - 1) { showResult('看完了！'); return; }
@@ -394,7 +439,7 @@ function newQ() {
   const other = cur.big ? SAFE_OTHER[rnd(SAFE_OTHER.length)] : BIG;
   const opts = shuffle([cur.f, other]);
   paintProg();
-  $('pSubj').innerHTML = subjHTML(cur);
+  $('pSubj').innerHTML = subjHTML(cur); stage($('pSubj').querySelector('.pic'), cur, false); prebuild(round[qi + 1]);
   $('pFeat').className = 'scard feat';
   $('pFeat').innerHTML = '<div class="q">？</div>';
   $('opts').innerHTML = opts.map(t => `<button class="opt${mode === 'pick' && qi < 4 && t === cur.f ? ' glow' : ''}" data-t="${t}">${t}</button>`).join('');   // 選一選的前 4 題：正確的那個會閃
@@ -411,12 +456,12 @@ $('opts').addEventListener('click', async e => {
     document.querySelectorAll('.opt').forEach(x => x.classList.remove('glow'));
     b.classList.add('right');
     $('pFeat').className = 'scard feat on'; $('pFeat').innerHTML = `<div class="ft">${cur.f}</div>`;
-    $('pSubj').innerHTML = subjHTML(cur, true);   // 答對了：圈出那個部位
+    $('pSubj').innerHTML = subjHTML(cur, true); stage($('pSubj').querySelector('.pic'), cur, true);   // 答對了：圈出那個部位，動物把特色演出來
     soundOk(); toast('🎉');
     if (!qMissed) bump('ok');
     qi++; paintProg();
     await say(`對！${sentence(cur)}`);
-    await wait(500); if (s !== session) return;
+    await wait(cur.img && D3 ? 1500 : 500); if (s !== session) return;
     if (qi >= round.length) showResult('完成了！'); else newQ();
   } else {
     // 選錯：不扣分、沒有難過的聲音。輕輕搖一下，說明這隻動物的特色，正確的那個開始閃，等她點
@@ -436,7 +481,7 @@ const F_NAME = { '🌸': '小花', '🌼': '黃色的小花', '🦋': '蝴蝶', 
 const F_PAIRS = [['🌸', '🌼'], ['🦋', '🐝'], ['🍎', '🍊'], ['⚽', '🏀'], ['🎈', '🎁'], ['⭐', '🌙'], ['🌳', '🌲'], ['☁️', '🌈'], ['🍄', '🌻']];
 const F_SLOTS = [[13, 17, 13], [87, 17, 13], [11, 50, 12], [89, 52, 12], [14, 86, 12], [86, 86, 12]];   // x%、y%、字大小
 let fDiffs = [], fSlotItems = [], fFound = 0, fMiss = 0, fDone = false, fRevealing = false;
-const fImg = a => a.img ? `<img class="fa" src="img/${a.img}.svg" alt="">` : `<div class="fa emo">${esc(a.e)}</div>`;
+const fImg = a => a.img ? `<img class="fa${snap3(a) ? ' s3' : ''}" src="${snap3(a) || pf(a)}" alt="">` : `<div class="fa emo">${esc(a.e)}</div>`;
 function startFind() {
   const a = animals()[rnd(animals().length)];
   const pairs = shuffle(F_PAIRS.slice()), idx = shuffle([0, 1, 2, 3, 4, 5]), types = shuffle(['miss', 'add', 'swap']);
@@ -535,7 +580,7 @@ $('aList').addEventListener('click', e => {
   const list = customs(); list.splice(+b.dataset.i, 1); store.set('animalCustom', list); paintCustoms();
 });
 
-paintStat(); paintCustoms();
+paintStat(); paintCustoms(); setTimeout(load3D, 300);
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
 </script>
 <script src="music.js" data-style="playful"></script>
